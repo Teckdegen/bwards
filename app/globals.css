@@ -399,13 +399,12 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
 /* dot footer */
 .fd-canvas { position: absolute; inset: 0; display: block; }
 .fd-x { position: absolute; display: block; border-radius: 12px; }
-.fd-buy { border-radius: 999px; }
 .fd-x:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 
 /* "Coming soon" sits where the app button will go: not clickable yet. */
 .nav-btn.soon { cursor: default; pointer-events: none; }
 
-/* $BWARDS contract chip + buy button (top right) */
+/* "Buy on Clanker" link (top right) */
 .nav-cta { display: flex; align-items: center; gap: calc(var(--n) * 10px); clip-path: inset(0 0 0 100%); }
 .nav-ca {
   display: inline-flex; align-items: center; gap: calc(var(--n) * 8px); height: calc(var(--n) * 42px); padding: 0 calc(var(--n) * 14px);
@@ -413,12 +412,9 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
   font: 500 calc(var(--n) * 14px)/1 inherit; cursor: pointer; transition: background .2s;
 }
 .nav-ca:hover { background: rgba(255,255,255,.22); }
-.nav-ca-k { font-weight: 700; opacity: .7; }
-.nav-ca code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .95em; min-width: 9.5ch; text-align: left; }
 @media (max-width: 819px) {
   .nav { padding: 0 16px; }
   .nav-cta { gap: 6px; }
   .nav-ca { padding: 0 10px; font-size: 12px; height: 36px; }
-  .nav-ca-k { display: none; }
 }
 @media (max-width: 400px) { .nav-logo span { display: none; } }
