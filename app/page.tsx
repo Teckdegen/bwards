@@ -6,12 +6,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { CAMERA_CROP, CAMERA_URL, CARDS, cropStyle, logoFor } from "./tidewell/assets";
 import { initTidewell } from "./tidewell/engine";
 
-const Arrow = ({ size = "1em" }: { size?: string }) => (
-  <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M3 8h10M9 4l4 4-4 4" />
-  </svg>
-);
-
 const Sparkle = ({ size }: { size: string }) => (
   <span className="m-item m-pop m-sparkle" style={{ width: size, height: size, "--r": "0deg" } as CSSProperties}>
     <svg viewBox="0 0 20 20" width="100%" height="100%" aria-hidden>
@@ -78,16 +72,8 @@ export default function Page() {
           <img src="/logo-mark.svg" alt="" />
           <span>bwards</span>
         </a>
-        <ul className="nav-links">
-          <li><a href="#top" data-go="top" className="current">Home</a></li>
-          <li><a href="#process" data-go="process">How it works</a></li>
-          <li><a href="#process" data-go="process">Clubs</a></li>
-          <li><a href="#product" data-go="product">Rewards</a></li>
-          <li><a href="#product" data-go="product">Levels</a></li>
-          <li><a href="#manifesto" data-go="manifesto">About</a></li>
-        </ul>
         <a href="#product" className="nav-btn" data-go="product">
-          Get Started <Arrow size="calc(var(--n) * 16px)" />
+          Launch App
         </a>
       </nav>
 
@@ -117,9 +103,6 @@ export default function Page() {
               </span>
             </h2>
             <p className="p-sub">Own Apple, NVIDIA, Tesla and more. Get gift cards every month.</p>
-            <a href="#product" className="p-btn" data-go="product">
-              See All Clubs <Arrow size="1.1em" />
-            </a>
           </div>
 
           <div className="cards">
