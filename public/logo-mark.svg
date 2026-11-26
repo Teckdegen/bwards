@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="90 70 230 260">
+  <title>Bwards</title>
+  <g transform="rotate(-12 200 200)">
+    <path transform="translate(9 9)" d="M134 88 H266 Q292 88 292 114 V302 L266 280 L240 306 L214 280 L188 306 L162 280 L136 306 L108 284 V114 Q108 88 134 88 Z" fill="#0A0B0D" stroke="#0A0B0D" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M134 88 H266 Q292 88 292 114 V302 L266 280 L240 306 L214 280 L188 306 L162 280 L136 306 L108 284 V114 Q108 88 134 88 Z" fill="#FFFFFF" stroke="#0A0B0D" stroke-width="16" stroke-linejoin="round"/>
+    <path transform="translate(-8 0)" d="M172 132 V248 M172 132 H206 A27 27 0 0 1 206 186 H172 M172 186 H212 A31 31 0 0 1 212 248 H172" fill="none" stroke="#0A0B0D" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

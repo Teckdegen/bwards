@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>Bwards</title>
+  <!-- Background: Base blue -->
+  <rect width="400" height="400" fill="#0052FF"/>
+
+  <g transform="rotate(-12 200 200)">
+    <!-- 3D shadow layer -->
+    <path transform="translate(9 9)"
+      d="M134 88 H266 Q292 88 292 114 V302 L266 280 L240 306 L214 280 L188 306 L162 280 L136 306 L108 284 V114 Q108 88 134 88 Z"
+      fill="#0A0B0D" stroke="#0A0B0D" stroke-width="16" stroke-linejoin="round"/>
+    <!-- Receipt -->
+    <path
+      d="M134 88 H266 Q292 88 292 114 V302 L266 280 L240 306 L214 280 L188 306 L162 280 L136 306 L108 284 V114 Q108 88 134 88 Z"
+      fill="#FFFFFF" stroke="#0A0B0D" stroke-width="16" stroke-linejoin="round"/>
+    <!-- Gloss highlight -->
+    <path d="M128 112 Q128 104 136 104 H180" fill="none" stroke="#FFFFFF" stroke-opacity="0.9"
+      stroke-width="6" stroke-linecap="round"/>
+    <!-- The B -->
+    <path transform="translate(-8 0)"
+      d="M172 132 V248 M172 132 H206 A27 27 0 0 1 206 186 H172 M172 186 H212 A31 31 0 0 1 212 248 H172"
+      fill="none" stroke="#0A0B0D" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
