@@ -452,9 +452,9 @@ export default function Page() {
           <img src="/logo-mark.svg" alt="" />
           <span>bwards</span>
         </a>
-        <a href="#product" className="nav-btn" data-go="product">
-          Launch App
-        </a>
+        <span className="nav-btn soon" aria-disabled="true">
+          Coming soon
+        </span>
       </nav>
 
       {/* ---------- story ---------- */}
