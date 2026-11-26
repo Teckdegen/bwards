@@ -93,6 +93,9 @@ export function initTidewell(root: HTMLElement) {
   const flash = $(".flash");
   const manifesto = $("#manifesto");
   const track = $(".track");
+  const burst = $(".dot-burst");
+  const outro = $(".outro");
+  const outroInner = $(".outro-inner");
 
   /* ---------- headline: letters + icons ---------- */
   const chars = [...TEXT].map((c) => {
@@ -135,7 +138,7 @@ export function initTidewell(root: HTMLElement) {
   /* ---------- sizes ---------- */
   let W = 0, H = 0, mobile = false, n = 1, u = 1, hfs = 0, ic = 0, cw = 0, navH = 0, camW = 0;
   let charW: number[] = [];
-  let storyTop = 0, storyH = 0, mTop = 0, mH = 0, trackW = 0;
+  let storyTop = 0, storyH = 0, mTop = 0, mH = 0, trackW = 0, outroExtra = 0;
   let itemLeft: number[] = [];
 
   function measure() {
@@ -173,6 +176,7 @@ export function initTidewell(root: HTMLElement) {
     mTop = storyH;
     mH = H * 9.5;
     trackW = track.scrollWidth;
+    outroExtra = Math.max(0, outroInner.scrollHeight - H);
     itemLeft = mItems.map((el) => el.offsetLeft);
     layoutHeadline(shownLetters, iconsLeft, false);
   }
@@ -268,7 +272,8 @@ export function initTidewell(root: HTMLElement) {
   let processIn = false;
   let skyWordsIn = false;
 
-  const maxScroll = () => mTop + mH - H;
+  // story → manifesto → dot burst (1.2 screens) → outro fade (0.4) → outro content
+  const maxScroll = () => mTop + mH - H + H * 1.6 + outroExtra;
   const move = (d: number) => (ty = clamp(ty + d, 0, maxScroll()));
   function onWheel(e: WheelEvent) {
     if (e.ctrlKey) return;
@@ -564,6 +569,28 @@ export function initTidewell(root: HTMLElement) {
         }
       });
     }
+
+    // the final full stop grows into a white circle that floods the screen, then the outro fades in
+    const mEnd = mTop + mH - H;
+    const z = clamp((sy - mEnd) / (H * 1.2));
+    if (z > 0) {
+      const dots = track.querySelectorAll(".mc");
+      const dot = dots[dots.length - 1] as HTMLElement;
+      const r = dot.getBoundingClientRect();
+      const d = Math.max(6, r.width * 0.5);
+      const cxD = r.left + r.width / 2;
+      const cyD = r.bottom - r.height * 0.24;
+      const need = (2.2 * Math.hypot(W, H)) / d;
+      burst.style.width = burst.style.height = `${d}px`;
+      burst.style.transform = `translate(${cxD - d / 2}px, ${cyD - d / 2}px) scale(${lerp(1, need, Math.pow(z, 2.4))})`;
+      burst.style.opacity = "1";
+    } else {
+      burst.style.opacity = "0";
+    }
+    const fo = clamp((sy - mEnd - H * 1.2) / (H * 0.4));
+    outro.style.opacity = String(fo);
+    outro.style.visibility = fo > 0 ? "visible" : "hidden";
+    outroInner.style.transform = `translate3d(0, ${-clamp(sy - mEnd - H * 1.6, 0, outroExtra)}px, 0)`;
 
     // nav style over dark areas
     const darkNav = p > 0.985 || mTop - sy <= navH;
