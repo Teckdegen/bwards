@@ -1,10 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 import { CAMERA_CROP, CAMERA_URL, CARDS, cropStyle, logoFor } from "./tidewell/assets";
 import { initTidewell } from "./tidewell/engine";
+
+/** $BWARDS on Base (launched on Clanker). */
+const BWARDS_CA = "0x68a05A2230D24cB2b2E1bD6fF750f4c071bBccCC";
+const BWARDS_URL = `https://clanker.world/clanker/${BWARDS_CA}`;
+
+/** Contract address chip: shows a short CA and copies the full one on click. */
+function CaChip() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(BWARDS_CA);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = BWARDS_CA;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <button type="button" className="nav-ca" onClick={copy} title={`Copy ${BWARDS_CA}`} aria-label="Copy $BWARDS contract address">
+      <span className="nav-ca-k">CA</span>
+      <code>{copied ? "Copied!" : `${BWARDS_CA.slice(0, 6)}…${BWARDS_CA.slice(-4)}`}</code>
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {copied ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></>}
+      </svg>
+    </button>
+  );
+}
 
 const Sparkle = ({ size }: { size: string }) => (
   <span className="m-item m-pop m-sparkle" style={{ width: size, height: size, "--r": "0deg" } as CSSProperties}>
@@ -452,9 +484,12 @@ export default function Page() {
           <img src="/logo-mark.svg" alt="" />
           <span>bwards</span>
         </a>
-        <span className="nav-btn soon" aria-disabled="true">
-          Coming soon
-        </span>
+        <div className="nav-cta">
+          <CaChip />
+          <a href={BWARDS_URL} className="nav-btn" target="_blank" rel="noopener noreferrer">
+            Buy $BWARDS
+          </a>
+        </div>
       </nav>
 
       {/* ---------- story ---------- */}

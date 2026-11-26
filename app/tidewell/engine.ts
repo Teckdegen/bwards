@@ -77,7 +77,7 @@ export function initTidewell(root: HTMLElement) {
 
   const logo = $(".nav-logo");
   const links = $$(".nav-links a");
-  const navBtn = $(".nav-btn");
+  const navBtn = $(".nav-cta");
   const story = $("#story");
   const hero = $(".hero");
   const hl = $(".hl");

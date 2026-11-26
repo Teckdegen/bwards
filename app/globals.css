@@ -403,3 +403,23 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
 
 /* "Coming soon" sits where the app button will go: not clickable yet. */
 .nav-btn.soon { cursor: default; pointer-events: none; }
+
+/* $BWARDS contract chip + buy button (top right) */
+.nav-cta { display: flex; align-items: center; gap: calc(var(--n) * 10px); clip-path: inset(0 0 0 100%); }
+.nav-ca {
+  display: inline-flex; align-items: center; gap: calc(var(--n) * 8px); height: calc(var(--n) * 42px); padding: 0 calc(var(--n) * 14px);
+  border-radius: calc(var(--n) * 12px); border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff;
+  font: 500 calc(var(--n) * 14px)/1 inherit; cursor: pointer; transition: background .2s;
+}
+.nav-cta .nav-btn { clip-path: none; }
+.nav-ca:hover { background: rgba(255,255,255,.22); }
+.nav-ca-k { font-weight: 700; opacity: .7; }
+.nav-ca code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .95em; min-width: 9.5ch; text-align: left; }
+@media (max-width: 819px) {
+  .nav { padding: 0 16px; }
+  .nav-cta { gap: 6px; }
+  .nav-ca { padding: 0 10px; font-size: 12px; height: 36px; }
+  .nav-ca-k { display: none; }
+  .nav-cta .nav-btn { height: 36px; padding: 0 12px; font-size: 13px; }
+}
+@media (max-width: 400px) { .nav-logo span { display: none; } }
