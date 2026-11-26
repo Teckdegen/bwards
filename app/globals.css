@@ -399,6 +399,7 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
 /* dot footer */
 .fd-canvas { position: absolute; inset: 0; display: block; }
 .fd-x { position: absolute; display: block; border-radius: 12px; }
+.fd-buy { border-radius: 999px; }
 .fd-x:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 
 /* "Coming soon" sits where the app button will go: not clickable yet. */
@@ -411,7 +412,6 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
   border-radius: calc(var(--n) * 12px); border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff;
   font: 500 calc(var(--n) * 14px)/1 inherit; cursor: pointer; transition: background .2s;
 }
-.nav-cta .nav-btn { clip-path: none; }
 .nav-ca:hover { background: rgba(255,255,255,.22); }
 .nav-ca-k { font-weight: 700; opacity: .7; }
 .nav-ca code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .95em; min-width: 9.5ch; text-align: left; }
@@ -420,6 +420,5 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
   .nav-cta { gap: 6px; }
   .nav-ca { padding: 0 10px; font-size: 12px; height: 36px; }
   .nav-ca-k { display: none; }
-  .nav-cta .nav-btn { height: 36px; padding: 0 12px; font-size: 13px; }
 }
 @media (max-width: 400px) { .nav-logo span { display: none; } }

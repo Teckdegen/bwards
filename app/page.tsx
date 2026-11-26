@@ -98,12 +98,14 @@ const X_PATH = "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 
 function DotFooter() {
   const ref = useRef<HTMLCanvasElement>(null);
   const xRef = useRef<HTMLAnchorElement>(null);
+  const buyRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const c = ref.current;
     const xa = xRef.current;
+    const ba = buyRef.current;
     const outro = c?.closest(".outro") as HTMLElement | null;
-    if (!c || !xa || !outro) return;
+    if (!c || !xa || !ba || !outro) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
 
@@ -114,6 +116,7 @@ function DotFooter() {
     let body: Dot[] = [];
     let xDots: Dot[] = [];
     let textDots: Dot[] = [];
+    let buyDots: Dot[] = [];
     let lcd = { x: 0, y: 0, w: 0, h: 0, step: 0 };
     let lcdDots: Dot[] = [];
     const rnd = (i: number) => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
@@ -228,6 +231,38 @@ function DotFooter() {
         }
         return (used + 1) * step;
       };
+      // "BUY $BWARDS": a dot pill (faint fill, bright rim) with bright dot letters
+      const pill = (x0: number, y0: number, step: number, d0: number) => {
+        const label = "BUY $BWARDS";
+        const fs = 10, rows = 19;
+        const t = document.createElement("canvas").getContext("2d")!;
+        t.font = `${fs}px "Nokia Cellphone FC Small", monospace`;
+        const cols = Math.ceil(t.measureText(label).width) + 16;
+        t.canvas.width = cols;
+        t.canvas.height = rows;
+        t.font = `${fs}px "Nokia Cellphone FC Small", monospace`;
+        t.fillStyle = "#000";
+        t.textAlign = "center";
+        t.textBaseline = "middle";
+        t.fillText(label, cols / 2, rows / 2 + 1);
+        const tp = t.getImageData(0, 0, cols, rows).data;
+        buyDots = [];
+        for (let yy = 0; yy < rows; yy++) for (let xx = 0; xx < cols; xx++) {
+          const cx = xx + 0.5, cy = yy + 0.5;
+          if (!inRound(cx, cy, 0, 0, cols, rows, rows / 2)) continue;
+          const rim = !inRound(cx, cy, 1.2, 1.2, cols - 2.4, rows - 2.4, rows / 2 - 1.2);
+          const ink = tp[(yy * cols + xx) * 4 + 3] > 110;
+          buyDots.push({
+            x: x0 + cx * step, y: y0 + cy * step,
+            r: step * (ink || rim ? 0.42 : 0.3), a: ink ? 1 : rim ? 0.85 : 0.22,
+            d: d0 + (xx / cols) * 0.7 + rnd(i++) * 0.08, col: ink ? "255,194,75" : "255,255,255",
+          });
+        }
+        ba!.style.left = `${x0}px`;
+        ba!.style.top = `${y0}px`;
+        ba!.style.width = `${cols * step}px`;
+        ba!.style.height = `${rows * step}px`;
+      };
       let xIconX = 0, xIconY = 0, size = 0;
       if (side) {
         const x0 = W * 0.07, maxW = W * 0.5;
@@ -236,6 +271,7 @@ function DotFooter() {
         // vertically center the big text block
         const top = H * 0.5 - h1 / 2 - H * 0.06;
         textDots.forEach((d) => (d.y += top));
+        pill(x0, top + h1 + bigStep * 4, Math.max(3.6, bigStep * 0.58), 3.2);
         const smallStep = Math.max(3, bigStep * 0.42);
         size = Math.max(34, bigStep * 6);
         xIconX = x0;
@@ -245,7 +281,9 @@ function DotFooter() {
         const x0 = W * 0.06, maxW = W * 0.88;
         const st = Math.max(3.4, W / 92);
         const h1 = sample([{ t: "KEEP HOLDING.", col: "255,255,255" }, { t: "GET REWARDED.", col: "255,194,75" }], x0, H * 0.11, maxW, st, 0.3, 2.0);
-        void h1;
+        // buy pill between the headline and the phone
+        const pst = Math.max(2.3, Math.min(3.2, W / 150));
+        pill(x0, Math.min(H * 0.11 + h1 + 14, oy - 19 * pst - 8), pst, 3.2);
         // phones/tablets: a bigger 𝕏 centered right under the Nokia, © centered under it
         size = Math.max(52, Math.min(76, W * 0.15));
         xIconX = W / 2 - size / 2;
@@ -394,6 +432,7 @@ function DotFooter() {
       for (const d of textDots) dot(d, t, 0.9 + 0.1 * Math.sin(tt * 2.4 - d.x * 0.01));
       for (const d of lcdDots) dot(d, t, 1);
       for (const d of xDots) dot(d, t, 0.85 + 0.15 * Math.sin(tt * 3 - d.y * 0.1));
+      for (const d of buyDots) dot(d, t, 0.88 + 0.12 * Math.sin(tt * 3 - d.x * 0.03));
       // blinking cursor, made of dots too
       if (t > 4.2 && Math.floor(now / 400) % 2 === 0) {
         ctx!.globalAlpha = 1;
@@ -463,6 +502,7 @@ function DotFooter() {
     <>
       <canvas ref={ref} className="fd-canvas" aria-label="Dot phone: tap the keys" />
       <a ref={xRef} className="fd-x" href="https://x.com" target="_blank" rel="noreferrer" aria-label="Bwards on X" />
+      <a ref={buyRef} className="fd-x fd-buy" href={BWARDS_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy $BWARDS on Clanker" />
     </>
   );
 }
@@ -486,9 +526,6 @@ export default function Page() {
         </a>
         <div className="nav-cta">
           <CaChip />
-          <a href={BWARDS_URL} className="nav-btn" target="_blank" rel="noopener noreferrer">
-            Buy $BWARDS
-          </a>
         </div>
       </nav>
 
