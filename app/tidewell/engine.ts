@@ -71,8 +71,6 @@ const SCATTER_M: [number, number, number][] = [
 
 export function initTidewell(root: HTMLElement) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
-  const smooth = finePointer && !reduced;
 
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
   const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll(s)] as T[];
@@ -81,6 +79,7 @@ export function initTidewell(root: HTMLElement) {
   const links = $$(".nav-links a");
   const navBtn = $(".nav-btn");
   const story = $("#story");
+  const hero = $(".hero");
   const hl = $(".hl");
   const row = $(".hl-row");
   const plane = $(".plane");
@@ -134,7 +133,7 @@ export function initTidewell(root: HTMLElement) {
   $$(".sky .sw").forEach((w, i) => (w.style.transitionDelay = `${skyDelays[i] ?? 0}s`));
 
   /* ---------- sizes ---------- */
-  let W = 0, H = 0, mobile = false, n = 1, u = 1, hfs = 0, ic = 0, cw = 0, navH = 0;
+  let W = 0, H = 0, mobile = false, n = 1, u = 1, hfs = 0, ic = 0, cw = 0, navH = 0, camW = 0;
   let charW: number[] = [];
   let storyTop = 0, storyH = 0, mTop = 0, mH = 0, trackW = 0;
   let itemLeft: number[] = [];
@@ -148,10 +147,12 @@ export function initTidewell(root: HTMLElement) {
     n = mobile ? Math.min(1, W / 560) : clamp(W / 1440, 0.62, 1.25);
     hfs = mobile ? Math.min(W * 0.12, H * 0.09) : Math.min(W * 0.074, H * 0.135);
     ic = hfs * 0.62;
-    const pfs = mobile ? Math.min(W * 0.085, 40) : Math.min(W * 0.0335, H * 0.062);
+    // "From holding to rewards" block: 10% bigger than the base spec
+    const pfs = 1.1 * (mobile ? Math.min(W * 0.085, 40) : Math.min(W * 0.0335, H * 0.062));
     const sfs = mobile ? Math.min(W * 0.09, 44) : Math.min(W * 0.042, H * 0.078);
     const mfs = mobile ? Math.min(W * 0.11, H * 0.075) : Math.min(W * 0.05, H * 0.1);
-    const camw = mobile ? Math.min(W * 0.62, H * 0.34) : Math.min(W * 0.19, H * 0.36);
+    const camw = mobile ? Math.min(W * 0.52, H * 0.29) : Math.min(W * 0.17, H * 0.32);
+    camW = camw;
     cw = mobile ? Math.min(W * 0.3, H * 0.2) : Math.min(W / 1440, H / 780) * 218;
     navH = n * 86;
     const st = document.documentElement.style;
@@ -166,10 +167,11 @@ export function initTidewell(root: HTMLElement) {
     cardsEl.style.setProperty("--cw", String(cw));
 
     charW = chars.map((c) => c.getBoundingClientRect().width);
-    storyTop = story.offsetTop;
-    storyH = story.offsetHeight;
-    mTop = manifesto.offsetTop;
-    mH = manifesto.offsetHeight;
+    // virtual layout (the page itself never scrolls): story = 16 screens, manifesto = 9.5 screens
+    storyTop = 0;
+    storyH = H * 16;
+    mTop = storyH;
+    mH = H * 9.5;
     trackW = track.scrollWidth;
     itemLeft = mItems.map((el) => el.offsetLeft);
     layoutHeadline(shownLetters, iconsLeft, false);
@@ -259,31 +261,57 @@ export function initTidewell(root: HTMLElement) {
   const target: Pose[] = cards.map(() => hidden());
 
   /* ---------- scroll state ---------- */
-  let ty = window.scrollY;
-  let sy = window.scrollY;
-  let lastWheel = 0;
+  // virtual scroll: wheel / touch / keys move `ty`; `sy` glides after it. The page never moves.
+  let ty = 0;
+  let sy = 0;
   let skyShown = 0;
   let processIn = false;
   let skyWordsIn = false;
 
-  const maxScroll = () => document.documentElement.scrollHeight - H;
+  const maxScroll = () => mTop + mH - H;
+  const move = (d: number) => (ty = clamp(ty + d, 0, maxScroll()));
   function onWheel(e: WheelEvent) {
-    if (!smooth || e.ctrlKey) return;
+    if (e.ctrlKey) return;
     e.preventDefault();
-    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
-    ty = clamp(ty + d * 0.75, 0, maxScroll());
-    window.scrollTo(0, ty);
-    lastWheel = performance.now();
+    const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * H : e.deltaY;
+    move(d);
+  }
+  // touch: drag moves the story; a flick keeps going with momentum
+  let touchY = 0, touchV = 0, touchT = 0;
+  function onTouchStart(e: TouchEvent) {
+    touchY = e.touches[0].clientY;
+    touchV = 0;
+    touchT = performance.now();
+  }
+  function onTouchMove(e: TouchEvent) {
+    e.preventDefault();
+    const y = e.touches[0].clientY;
+    const now = performance.now();
+    const d = (touchY - y) * 2.2;
+    touchV = d / Math.max(1, now - touchT);
+    touchY = y;
+    touchT = now;
+    move(d);
+  }
+  function onTouchEnd() {
+    move(touchV * 260);
+    touchV = 0;
+  }
+  function onKey(e: KeyboardEvent) {
+    const step = H * 0.6;
+    if (["ArrowDown", "PageDown", " "].includes(e.key)) move(step);
+    else if (["ArrowUp", "PageUp"].includes(e.key)) move(-step);
+    else if (e.key === "Home") ty = 0;
+    else if (e.key === "End") ty = maxScroll();
+    else return;
+    e.preventDefault();
   }
   function goTo(where: string) {
     const span = storyH - H;
-    const y =
+    ty =
       where === "process" ? storyTop + 0.2 * span :
       where === "product" ? storyTop + 0.74 * span :
       where === "manifesto" ? mTop : 0;
-    window.scrollTo(0, y);
-    ty = y;
-    lastWheel = performance.now();
   }
   function onClick(e: MouseEvent) {
     const a = (e.target as HTMLElement).closest("[data-go]") as HTMLElement | null;
@@ -355,7 +383,7 @@ export function initTidewell(root: HTMLElement) {
     const tBuilt = MORPH_T0 + (L - 1) * STEP_T + 0.4;
     let want = t >= MORPH_T0 ? Math.min(L, Math.floor((t - MORPH_T0) / STEP_T) + 1) : 0;
     if (t > tBuilt) {
-      if (window.scrollY > 4) {
+      if (sy > 4) {
         loopT0 = -1;
         want = L;
       } else {
@@ -420,20 +448,20 @@ export function initTidewell(root: HTMLElement) {
     const t = (now - t0) / 1000;
     if (!reduced) intro(t);
 
-    // smoothed scroll
-    if (smooth) {
-      if (now - lastWheel > 250) ty = window.scrollY;
-      sy += (ty - sy) * chase(0.16, dt);
-      if (Math.abs(ty - sy) < 0.1) sy = ty;
-    } else {
-      sy = window.scrollY;
-    }
+    // smoothed virtual scroll
+    sy = reduced ? ty : sy + (ty - sy) * chase(0.14, dt);
+    if (Math.abs(ty - sy) < 0.1) sy = ty;
+
+    // place the layers: hero slides off the top, story unpins at its end, manifesto slides up and pins
+    hero.style.transform = `translate3d(0, ${-Math.min(sy, H + 2)}px, 0)`;
+    story.style.transform = `translate3d(0, ${-Math.min(H + 2, Math.max(0, sy - (storyH - H)))}px, 0)`;
+    manifesto.style.transform = `translate3d(0, ${Math.min(H + 2, Math.max(0, mTop - sy))}px, 0)`;
 
     const span = Math.max(1, storyH - H);
     const p = clamp((sy - storyTop) / span);
 
     // hero headline fades before it reaches the nav (hero scrolls natively)
-    const hlTop = storyTop - window.scrollY + H * 0.41 - hfs / 2;
+    const hlTop = storyTop - sy + H * 0.41 - hfs / 2;
     hl.style.opacity = String(clamp((hlTop - (navH + 0.55 * hfs)) / (1.35 * hfs)));
 
     // cards
@@ -472,15 +500,28 @@ export function initTidewell(root: HTMLElement) {
 
     // sky panel (gated on the wheel finishing and all cards settling)
     // no waiting: the panel follows the scroll directly (only lightly smoothed)
-    const skyTarget = clamp((p - 0.62) / 0.12);
+    const skyTarget = clamp((p - 0.55) / 0.11);
     skyShown += (skyTarget - skyShown) * chase(0.3, dt);
     if (Math.abs(skyTarget - skyShown) < 0.0005) skyShown = skyTarget;
     const se = eInOut(skyShown);
     const visible = skyShown > 0.001;
     sky.style.visibility = visible ? "visible" : "hidden";
-    const [it, ir, ib, il] = mobile ? [0.36, 0.29, 0.48, 0.29] : [0.28, 0.415, 0.52, 0.415];
-    const f = 1 - se;
-    sky.style.clipPath = `inset(${it * f * 100}% ${ir * f * 100}% ${ib * f * 100}% ${il * f * 100}% round ${14 * f}px)`;
+    // the window hugs the camera (2× its size, centered on it) while it's small,
+    // then in the second half of the opening it expands to full screen
+    const camBase = lerp(0.15, 0.82, se);
+    const camTopPct = lerp(mobile ? 44 : 40, 51, se);
+    const camPxW = camW * camBase;
+    const camPxH = camPxW / 1.094;
+    const winW = Math.min(W, 2 * camPxW);
+    const winH = Math.min(H, 2 * camPxH);
+    const cx = W / 2;
+    const cy = (H * camTopPct) / 100;
+    const k = eInOut(clamp((skyShown - 0.45) / 0.55));
+    const iTop = lerp(Math.max(0, cy - winH / 2), 0, k);
+    const iBot = lerp(Math.max(0, H - (cy + winH / 2)), 0, k);
+    const iSide = lerp(Math.max(0, cx - winW / 2), 0, k);
+    const rad = lerp(Math.min(24, camPxW * 0.12), 0, k);
+    sky.style.clipPath = `inset(${iTop}px ${iSide}px ${iBot}px ${iSide}px round ${rad}px)`;
     const ps = 1.18 - 0.18 * se;
     plate.style.transform = `scale(${ps})`;
     if (skyShown > 0.995 && !skyWordsIn) {
@@ -493,13 +534,16 @@ export function initTidewell(root: HTMLElement) {
 
     // camera: grows with the panel, yaws + bobs, takes the picture (flash), prints the gift card,
     // then zooms into its lens; it fades out as the navy fades in so the manifesto follows right away
-    const yaw = -10 + 20 * clamp((p - 0.74) / 0.12);
+    const yaw = -10 + 20 * clamp((p - 0.68) / 0.14);
     const bob = reduced ? 0 : Math.sin(t * 1.6) * 6 * n;
-    const shot = clamp(1 - Math.abs(p - 0.765) / 0.012); // flash peak
+    const shot = clamp(1 - Math.abs(p - 0.715) / 0.012); // flash peak
     const kick = shot * 4 * n; // shutter kick
-    const eject = eGlide(clamp((p - 0.775) / 0.085));
-    const q = Math.pow(clamp((p - 0.9) / 0.085), 1.6) * clamp((skyShown - 0.9) / 0.1);
-    const camScale = (0.5 + 0.5 * se) * (1 + q * q * 28);
+    const eject = eGlide(clamp((p - 0.73) / 0.085));
+    const q = Math.pow(clamp((p - 0.86) / 0.11), 1.6) * clamp((skyShown - 0.9) / 0.1);
+    // starts small with the panel, then grows in to full size
+    const camScale = (camBase + 0.18 * eOut(clamp((p - 0.64) / 0.06))) * (1 + q * q * 28);
+    // centered in the window while small, then settles to its full-screen spot
+    camera.style.top = `${camTopPct}%`;
     camera.style.transform = `translate(-50%, -50%) translateY(${bob + kick}px) perspective(900px) rotateY(${yaw}deg) scale(${camScale})`;
     camera.style.setProperty("--eject", eject.toFixed(4));
     camera.style.opacity = String(1 - clamp((q - 0.35) / 0.4));
@@ -522,7 +566,7 @@ export function initTidewell(root: HTMLElement) {
     }
 
     // nav style over dark areas
-    const darkNav = p > 0.985 || mTop - window.scrollY <= navH;
+    const darkNav = p > 0.985 || mTop - sy <= navH;
     document.body.classList.toggle("dark-nav", darkNav);
 
     raf = requestAnimationFrame(frame);
@@ -538,6 +582,10 @@ export function initTidewell(root: HTMLElement) {
   const onResize = () => measure();
   window.addEventListener("resize", onResize);
   window.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("touchstart", onTouchStart, { passive: true });
+  window.addEventListener("touchmove", onTouchMove, { passive: false });
+  window.addEventListener("touchend", onTouchEnd);
+  window.addEventListener("keydown", onKey);
   root.addEventListener("click", onClick);
   raf = requestAnimationFrame(frame);
 
@@ -545,6 +593,10 @@ export function initTidewell(root: HTMLElement) {
     cancelAnimationFrame(raf);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("touchstart", onTouchStart);
+    window.removeEventListener("touchmove", onTouchMove);
+    window.removeEventListener("touchend", onTouchEnd);
+    window.removeEventListener("keydown", onKey);
     root.removeEventListener("click", onClick);
     document.body.classList.remove("dark-nav", "mobile");
     row.innerHTML = "";
