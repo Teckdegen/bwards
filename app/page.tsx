@@ -463,6 +463,9 @@ export default function Page() {
               <path d="M7 17L17 7M9 7h8v8" />
             </svg>
           </a>
+          <a href="/app" className="nav-ca nav-launch">
+            Launch app
+          </a>
         </div>
       </nav>
 

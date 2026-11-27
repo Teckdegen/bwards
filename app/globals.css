@@ -418,3 +418,7 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
   .nav-ca { padding: 0 10px; font-size: 12px; height: 36px; }
 }
 @media (max-width: 400px) { .nav-logo span { display: none; } }
+
+/* "Launch app" (solid) next to "Buy on Clanker" */
+.nav-launch { background: #fff; color: #0052FF; border-color: #fff; font-weight: 700; }
+.nav-launch:hover { background: #EAF0FF; }
