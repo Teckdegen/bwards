@@ -40,18 +40,23 @@ const mix = (a: Pose, b: Pose, t: number): Pose => ({
 });
 
 /* ---------------- constants from the spec ---------------- */
-const TEXT = "Hold to Earn";
-const LETTERS = TEXT.replace(/ /g, "").length; // 10
+const TEXT = "Long or Short";
 const N_ICONS = 7;
 const STEP_T = 0.22;
 const MORPH_T0 = 1.9;
 const LAND_T = 1.27;
-// idle loop at the top: hold text, fold back to pixels, hold pixels, rebuild
-const HOLD_TEXT = 2.2;
-const REV_STEP = 0.09;
-const HOLD_ICONS = 1.0;
-const FWD_STEP = 0.16;
-const CYCLE = HOLD_TEXT + 12 * REV_STEP + HOLD_ICONS + 12 * FWD_STEP;
+// idle loop at the top — every change goes through the pixel icons:
+//   "Long or Short" → icons → "Movies" → icons → "Long or Short" → …
+// letters wiping out make icons pop back; letters wiping in eat them
+const WORD2 = "Movies";
+const HOLD_A = 2.4;
+const HOLD_B = 1.8;
+const HOLD_PX = 0.9;
+const OUT_STEP = 0.1;
+const IN_STEP = 0.14;
+const LA = TEXT.length;
+const LB = WORD2.length;
+const SWAP = HOLD_A + LA * OUT_STEP + HOLD_PX + LB * IN_STEP + HOLD_B + LB * OUT_STEP + HOLD_PX + LA * IN_STEP;
 
 // (t, x% of W, y% of H) — the plane's flight; the landing point is appended at runtime
 const FLIGHT: [number, number, number][] = [
@@ -77,7 +82,6 @@ export function initTidewell(root: HTMLElement) {
 
   const logo = $(".nav-logo");
   const links = $$(".nav-links a");
-  const navBtn = $(".nav-cta");
   const story = $("#story");
   const hero = $(".hero");
   const hl = $(".hl");
@@ -105,6 +109,14 @@ export function initTidewell(root: HTMLElement) {
     row.appendChild(s);
     return s;
   });
+  const chars2 = [...WORD2].map((c) => {
+    const s = document.createElement("span");
+    s.className = "hl-ch";
+    s.textContent = c;
+    row.appendChild(s);
+    return s;
+  });
+  let charW2: number[] = [];
   const icons = ICONS.map((rows) => {
     const s = document.createElement("span");
     s.className = "hl-ic";
@@ -150,7 +162,7 @@ export function initTidewell(root: HTMLElement) {
     n = mobile ? Math.min(1, W / 560) : clamp(W / 1440, 0.62, 1.25);
     hfs = mobile ? Math.min(W * 0.12, H * 0.09) : Math.min(W * 0.074, H * 0.135);
     ic = hfs * 0.62;
-    // "From holding to rewards" block: 10% bigger than the base spec
+    // "From watching to trading" block: 10% bigger than the base spec
     const pfs = 1.1 * (mobile ? Math.min(W * 0.085, 40) : Math.min(W * 0.0335, H * 0.062));
     const sfs = mobile ? Math.min(W * 0.09, 44) : Math.min(W * 0.042, H * 0.078);
     const mfs = mobile ? Math.min(W * 0.11, H * 0.075) : Math.min(W * 0.05, H * 0.1);
@@ -170,6 +182,7 @@ export function initTidewell(root: HTMLElement) {
     cardsEl.style.setProperty("--cw", String(cw));
 
     charW = chars.map((c) => c.getBoundingClientRect().width);
+    charW2 = chars2.map((c) => c.getBoundingClientRect().width);
     // virtual layout (the page itself never scrolls): story = 16 screens, manifesto = 9.5 screens
     storyTop = 0;
     storyH = H * 16;
@@ -184,21 +197,28 @@ export function initTidewell(root: HTMLElement) {
   /* ---------- headline layout ---------- */
   let shownLetters = 0;
   let iconsLeft = N_ICONS;
+  // which word the icons are morphing into: 0 = "Long or Short", 1 = "Movies"
+  let wi = 0;
+  const curChars = () => (wi ? chars2 : chars);
+  const curW = () => (wi ? charW2 : charW);
+  const curText = () => (wi ? WORD2 : TEXT);
   function groupWidth(nl: number, m: number) {
     const g = ic * 0.2;
+    const cw = curW();
     let w = 0;
-    for (let k = 0; k < nl; k++) w += charW[k] ?? 0;
+    for (let k = 0; k < nl; k++) w += cw[k] ?? 0;
     if (m > 0) w += (nl > 0 ? 1.6 * g : 0) + m * ic + (m - 1) * g;
     return w;
   }
   function layoutHeadline(nl: number, m: number, animate = true) {
     const g = ic * 0.2;
     let x = -groupWidth(nl, m) / 2;
-    chars.forEach((c, k) => {
+    const cw = curW();
+    curChars().forEach((c, k) => {
       c.style.transition = animate ? "" : "none";
       if (k < nl) {
         c.style.transform = `translate(${x}px, -50%)`;
-        x += charW[k] ?? 0;
+        x += cw[k] ?? 0;
       } else if (k === nl) {
         c.style.transform = `translate(${x}px, -50%)`;
       }
@@ -341,8 +361,6 @@ export function initTidewell(root: HTMLElement) {
       a.style.opacity = String(e);
       a.style.transform = `translateY(${(1 - e) * 6}px)`;
     });
-    const eb = eOut(clamp((t - 0.23) / 0.19));
-    navBtn.style.clipPath = `inset(0 0 0 ${(1 - eb) * 100}% round ${n * 12}px)`;
 
     // paper plane
     const size = u * 62;
@@ -383,30 +401,49 @@ export function initTidewell(root: HTMLElement) {
       }
     });
 
-    // icon ↔ letter morph: builds once, then loops pixels ⇄ text while the page sits at the top
+    // icon → letter morph builds "Long or Short" once; then, while the page sits at the top,
+    // it loops "Long or Short" → icons → "Movies" → icons → "Long or Short"
     const L = TEXT.length;
     const tBuilt = MORPH_T0 + (L - 1) * STEP_T + 0.4;
-    let want = t >= MORPH_T0 ? Math.min(L, Math.floor((t - MORPH_T0) / STEP_T) + 1) : 0;
+    const want = t >= MORPH_T0 ? Math.min(L, Math.floor((t - MORPH_T0) / STEP_T) + 1) : 0;
     if (t > tBuilt) {
       if (sy > 4) {
         loopT0 = -1;
-        want = L;
       } else {
         if (loopT0 < 0) loopT0 = t;
-        const c = (t - loopT0) % CYCLE;
-        if (c < HOLD_TEXT) want = L;
-        else if (c < HOLD_TEXT + L * REV_STEP) want = L - 1 - Math.floor((c - HOLD_TEXT) / REV_STEP);
-        else if (c < HOLD_TEXT + L * REV_STEP + HOLD_ICONS) want = 0;
-        else want = Math.min(L, Math.floor((c - HOLD_TEXT - L * REV_STEP - HOLD_ICONS) / FWD_STEP) + 1);
+        let c = (t - loopT0) % SWAP;
+        if (c < HOLD_A) show(0, LA);
+        else if ((c -= HOLD_A) < LA * OUT_STEP) show(0, LA - 1 - Math.floor(c / OUT_STEP));
+        else if ((c -= LA * OUT_STEP) < HOLD_PX) show(0, 0);
+        else if ((c -= HOLD_PX) < LB * IN_STEP) show(1, Math.floor(c / IN_STEP) + 1);
+        else if ((c -= LB * IN_STEP) < HOLD_B) show(1, LB);
+        else if ((c -= HOLD_B) < LB * OUT_STEP) show(1, LB - 1 - Math.floor(c / OUT_STEP));
+        else if ((c -= LB * OUT_STEP) < HOLD_PX) show(1, 0);
+        else show(0, Math.min(LA, Math.floor((c - HOLD_PX) / IN_STEP) + 1));
+        return;
       }
+      show(0, L);
+      return;
     }
     setLetters(clamp(want, 0, L));
+  }
+
+  /** Show `n` letters of word `w`; switching words first folds the current one back into icons. */
+  function show(w: number, n: number) {
+    if (w !== wi) {
+      setLetters(0);
+      wi = w;
+    }
+    setLetters(n);
   }
 
   /** Move the headline to `target` letters shown: letters wipe in/out, icons get eaten or pop back. */
   function setLetters(target: number) {
     if (target === shownLetters) return;
-    const iconsFor = (nl: number) => Math.ceil((N_ICONS * TEXT.slice(nl).replace(/ /g, "").length) / LETTERS);
+    const text = curText();
+    const chars = curChars();
+    const letters = text.replace(/ /g, "").length;
+    const iconsFor = (nl: number) => Math.ceil((N_ICONS * text.slice(nl).replace(/ /g, "").length) / letters);
     while (shownLetters < target) {
       const k = shownLetters;
       chars[k].classList.remove("hide");
@@ -436,8 +473,9 @@ export function initTidewell(root: HTMLElement) {
   function finishIntro() {
     logo.style.opacity = "1";
     links.forEach((a) => (a.style.opacity = "1"));
-    navBtn.style.clipPath = "none";
     icons.forEach((el) => el.classList.add("eat"));
+    chars2.forEach((c) => c.classList.remove("show"));
+    wi = 0;
     chars.forEach((c) => {
       c.classList.add("show");
       c.style.clipPath = "none";
@@ -537,7 +575,7 @@ export function initTidewell(root: HTMLElement) {
       sky.classList.remove("words-in");
     }
 
-    // camera: grows with the panel, yaws + bobs, takes the picture (flash), prints the gift card,
+    // camera: grows with the panel, yaws + bobs, takes the picture (flash), prints the trade ticket,
     // then zooms into its lens; it fades out as the navy fades in so the manifesto follows right away
     const yaw = -10 + 20 * clamp((p - 0.68) / 0.14);
     const bob = reduced ? 0 : Math.sin(t * 1.6) * 6 * n;
