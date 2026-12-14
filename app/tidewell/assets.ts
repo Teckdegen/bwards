@@ -51,7 +51,7 @@ export const studioLogo = (slug: string) => `/studios/${slug}.svg`;
 export const movie = (ticker: string) => MOVIES.find((m) => m.ticker === ticker)!;
 
 /** 9×9 pixel icons. k ink, b Base blue, w white, p gold. */
-const PAL: Record<string, string> = { k: "#0A0B0D", b: "#8FB8FF", w: "#FFFFFF", p: "#FFC24B", r: "#FF5A4E" };
+const PAL: Record<string, string> = { k: "#0A0B0D", b: "#8FB8FF", w: "#FFFFFF", p: "#FFC24B", r: "#FF5A4E", u: "#0A2A9E" };
 
 export const ICONS: string[][] = [
   // clapperboard
@@ -66,8 +66,8 @@ export const ICONS: string[][] = [
   ["..kkkkk..", ".kbbbbbk.", "kbwbbbwbk", "kbbbkbbbk", "kbbkwkbbk", "kbbbkbbbk", "kbwbbbwbk", ".kbbbbbk.", "..kkkkk.."],
   // star
   ["....p....", "...kpk...", "...ppp...", "kppppppkp", ".kpppppk.", "..ppppp..", "..pp.pp..", ".pk...kp.", "........."],
-  // pixel B
-  ["kkkkkkk..", "kbbbbbbk.", "kbbkkbbk.", "kbbbbbk..", "kbbkkbbk.", "kbbkkbbk.", "kbbbbbbk.", "kkkkkkk..", "........."],
+  // pixel Trailr mark: the folded play arrowhead, light-blue top, deep-blue bottom
+  ["b........", ".bb......", "..bbb....", "..bbbbb..", "..uuuuuuu", "..uuuu...", "..uu.....", ".u.......", "........."],
 ];
 
 export function iconSvg(rows: string[]) {
