@@ -176,11 +176,6 @@ export function Cinema() {
 
       {/* top bar */}
       <header className="cine-top">
-        <div className="cine-brand">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark.svg" alt="" />
-          <span>trailr</span>
-        </div>
         <a className="cine-x" href="https://x.com/bwardsdotfun" target="_blank" rel="noreferrer">
           Follow
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
