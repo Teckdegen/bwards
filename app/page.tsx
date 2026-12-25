@@ -430,7 +430,7 @@ function DotFooter() {
   return (
     <>
       <canvas ref={ref} className="fd-canvas" aria-label="Dot phone: tap the keys" />
-      <a ref={xRef} className="fd-x" href="https://x.com/bwardsdotfun" target="_blank" rel="noreferrer" aria-label="iwards on X" />
+      <a ref={xRef} className="fd-x" href="https://x.com/iwardsink" target="_blank" rel="noreferrer" aria-label="iwards on X" />
     </>
   );
 }
