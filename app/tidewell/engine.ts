@@ -40,15 +40,15 @@ const mix = (a: Pose, b: Pose, t: number): Pose => ({
 });
 
 /* ---------------- constants from the spec ---------------- */
-const TEXT = "Long or Short";
+const TEXT = "Hold to Earn";
 const N_ICONS = 7;
 const STEP_T = 0.22;
 const MORPH_T0 = 1.9;
 const LAND_T = 1.27;
 // idle loop at the top — every change goes through the pixel icons:
-//   "Long or Short" → icons → "Movies" → icons → "Long or Short" → …
+//   "Hold to Earn" → icons → "Gift Cards" → icons → "Hold to Earn" → …
 // letters wiping out make icons pop back; letters wiping in eat them
-const WORD2 = "Movies";
+const WORD2 = "Gift Cards";
 const HOLD_A = 2.4;
 const HOLD_B = 1.8;
 const HOLD_PX = 0.9;
@@ -81,6 +81,7 @@ export function initTidewell(root: HTMLElement) {
   const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll(s)] as T[];
 
   const logo = $(".nav-logo");
+  const navBtn = $(".nav-cta");
   const links = $$(".nav-links a");
   const story = $("#story");
   const hero = $(".hero");
@@ -162,7 +163,7 @@ export function initTidewell(root: HTMLElement) {
     n = mobile ? Math.min(1, W / 560) : clamp(W / 1440, 0.62, 1.25);
     hfs = mobile ? Math.min(W * 0.12, H * 0.09) : Math.min(W * 0.074, H * 0.135);
     ic = hfs * 0.62;
-    // "From watching to trading" block: 10% bigger than the base spec
+    // "From holding to rewards" block: 10% bigger than the base spec
     const pfs = 1.1 * (mobile ? Math.min(W * 0.085, 40) : Math.min(W * 0.0335, H * 0.062));
     const sfs = mobile ? Math.min(W * 0.09, 44) : Math.min(W * 0.042, H * 0.078);
     const mfs = mobile ? Math.min(W * 0.11, H * 0.075) : Math.min(W * 0.05, H * 0.1);
@@ -197,7 +198,7 @@ export function initTidewell(root: HTMLElement) {
   /* ---------- headline layout ---------- */
   let shownLetters = 0;
   let iconsLeft = N_ICONS;
-  // which word the icons are morphing into: 0 = "Long or Short", 1 = "Movies"
+  // which word the icons are morphing into: 0 = "Hold to Earn", 1 = "Gift Cards"
   let wi = 0;
   const curChars = () => (wi ? chars2 : chars);
   const curW = () => (wi ? charW2 : charW);
@@ -356,6 +357,7 @@ export function initTidewell(root: HTMLElement) {
 
   function intro(t: number) {
     logo.style.opacity = String(eOut(clamp((t - 0.15) / 0.2)));
+    navBtn.style.clipPath = `inset(0 0 0 ${(1 - eOut(clamp((t - 0.23) / 0.19))) * 100}%)`;
     links.forEach((a, i) => {
       const e = eOut(clamp((t - (0.2 + i * 0.03)) / 0.22));
       a.style.opacity = String(e);
@@ -401,8 +403,8 @@ export function initTidewell(root: HTMLElement) {
       }
     });
 
-    // icon → letter morph builds "Long or Short" once; then, while the page sits at the top,
-    // it loops "Long or Short" → icons → "Movies" → icons → "Long or Short"
+    // icon → letter morph builds "Hold to Earn" once; then, while the page sits at the top,
+    // it loops "Hold to Earn" → icons → "Gift Cards" → icons → "Hold to Earn"
     const L = TEXT.length;
     const tBuilt = MORPH_T0 + (L - 1) * STEP_T + 0.4;
     const want = t >= MORPH_T0 ? Math.min(L, Math.floor((t - MORPH_T0) / STEP_T) + 1) : 0;
@@ -472,6 +474,7 @@ export function initTidewell(root: HTMLElement) {
 
   function finishIntro() {
     logo.style.opacity = "1";
+    navBtn.style.clipPath = "none";
     links.forEach((a) => (a.style.opacity = "1"));
     icons.forEach((el) => el.classList.add("eat"));
     chars2.forEach((c) => c.classList.remove("show"));

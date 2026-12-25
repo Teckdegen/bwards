@@ -1,73 +1,56 @@
-/** Trailr scroll story: studio cards, movie markets and pixel icons. */
+/** iwards scroll story: card data and pixel icons. */
+import { STOCKS, logoFor } from "../lib/stocks";
 
-/** Movie markets (used for the small stickers and tickers around the page). */
-export type MovieData = { ticker: string; name: string; color: string };
+export { logoFor };
 
-export const MOVIES: MovieData[] = [
-  { ticker: "AVGRS", name: "Avengers: Doomsday", color: "#7A1020" },
-  { ticker: "DUNE3", name: "Dune: Part Three", color: "#B08A57" },
-  { ticker: "ODSY", name: "The Odyssey", color: "#1F3A5F" },
-  { ticker: "SPIDY", name: "Spider-Man: Brand New Day", color: "#D6202E" },
-  { ticker: "TOY5", name: "Toy Story 5", color: "#2E7BE0" },
-  { ticker: "MARIO", name: "Super Mario Galaxy", color: "#6A3FD0" },
-  { ticker: "MOANA", name: "Moana", color: "#0FA3A3" },
-  { ticker: "MANDO", name: "The Mandalorian & Grogu", color: "#55624F" },
-  { ticker: "SPGRL", name: "Supergirl", color: "#C2185B" },
-  { ticker: "MNION", name: "Minions 3", color: "#E8B400" },
-  { ticker: "MJ", name: "Michael", color: "#151515" },
-  { ticker: "AVTR3", name: "Avatar: Fire and Ash", color: "#E0521B" },
-];
-
-/**
- * Studio cards: one solid brand color with the studio's logo and name, like the old stock cards.
- * Logos live in /public/studios/<slug>.svg: most from Simple Icons (CC0); Marvel, Pixar,
- * Universal and Warner Bros. from Wikimedia Commons (public domain). In marvel.svg the black
- * "STUDIOS" text was made white so it shows on the dark card.
- */
-/** keepColor: show the logo in its own colors instead of turning it white. */
-export type CardData = { slug: string; name: string; color: string; keepColor?: boolean };
-
-const STUDIOS: Record<string, CardData> = {
-  marvel: { slug: "marvel", name: "Marvel Studios", color: "#151515", keepColor: true },
-  wb: { slug: "warnerbros", name: "Warner Bros.", color: "#C99A1F", keepColor: true },
-  universal: { slug: "universal", name: "Universal", color: "#141414" },
-  pixar: { slug: "pixar", name: "Pixar", color: "#0FA3A3" },
-  dc: { slug: "dcentertainment", name: "DC Studios", color: "#0078F0" },
-  sony: { slug: "sony", name: "Sony Pictures", color: "#4A4A50" },
-  paramount: { slug: "paramountplus", name: "Paramount", color: "#0B1E5B" },
-  hbo: { slug: "hbo", name: "HBO", color: "#3B2A6B" },
-  max: { slug: "max", name: "Max", color: "#5B2BE0" },
-  nbc: { slug: "nbc", name: "NBC Universal", color: "#E8A800" },
-  cbs: { slug: "cbs", name: "CBS", color: "#033963" },
+/** Each company's own brand color: the whole card is this one color. */
+const COLORS: Record<string, string> = {
+  AAPLx: "#111111",
+  NVDAx: "#76B900",
+  TSLAx: "#E82127",
+  AMZNx: "#FF9900",
+  METAx: "#0467DF",
+  GOOGLx: "#4285F4",
+  MSFTx: "#0078D4",
+  MSTRx: "#D9202C",
+  SNDKx: "#E31B23",
+  SPCXx: "#000000",
 };
 
-/** 12 cards: 0–5 are the hero fan; 6–11 join later (Marvel appears twice to fill the wheel). */
+/** Logos that stay in their own colors on the card (turning them white would erase them). */
+const KEEP_LOGO_COLOR = new Set(["SNDKx"]);
+
+export type CardData = { ticker: string; name: string; color: string; whiteLogo: boolean };
+
+const S = (t: string): CardData => {
+  const s = STOCKS.find((x) => x.ticker === t)!;
+  return { ticker: s.ticker, name: s.name, color: COLORS[s.ticker], whiteLogo: !KEEP_LOGO_COLOR.has(s.ticker) };
+};
+
+/** 12 stock cards: 0–5 are the hero fan; 6–11 join later (Apple and NVIDIA appear twice to fill the wheel). */
 export const CARDS: CardData[] = [
-  STUDIOS.marvel, STUDIOS.wb, STUDIOS.universal, STUDIOS.pixar, STUDIOS.dc, STUDIOS.sony,
-  STUDIOS.paramount, STUDIOS.hbo, STUDIOS.max, STUDIOS.nbc, STUDIOS.cbs, STUDIOS.marvel,
+  S("METAx"), S("NVDAx"), S("AAPLx"), S("TSLAx"), S("AMZNx"), S("GOOGLx"),
+  S("MSFTx"), S("SPCXx"), S("MSTRx"), S("SNDKx"), S("AAPLx"), S("NVDAx"),
 ];
 
-export const studioLogo = (slug: string) => `/studios/${slug}.svg`;
-export const movie = (ticker: string) => MOVIES.find((m) => m.ticker === ticker)!;
-
 /** 9×9 pixel icons. k ink, b Base blue, w white, p gold. */
-const PAL: Record<string, string> = { k: "#0A0B0D", b: "#8FB8FF", w: "#FFFFFF", p: "#FFC24B", r: "#FF5A4E", u: "#0A2A9E" };
+const PAL: Record<string, string> = { k: "#0A0B0D", b: "#8FB8FF", w: "#FFFFFF", p: "#FFC24B" };
 
 export const ICONS: string[][] = [
-  // clapperboard
-  ["kkkkkkkk.", "kwwkkwwkk", "kkkkkkkkk", "kbbbbbbbk", "kbbbbbbbk", "kbwwwwwbk", "kbbbbbbbk", "kbbbbbbbk", "kkkkkkkkk"],
-  // popcorn
-  [".w.w.w.w.", "wwpwwwpww", ".wwwwwww.", "kkkkkkkkk", "kwrwrwrwk", ".kwrwrwk.", ".kwrwrwk.", "..krwrk..", "..kkkkk.."],
-  // ticket
-  [".........", "kkkkkkkkk", "kpppkpppk", ".kppkppk.", ".kppkppk.", "kpppkpppk", "kkkkkkkkk", ".........", "........."],
+  // receipt
+  [".kkkkkkk.", ".kwwwwwk.", ".kwbbbwk.", ".kwwwwwk.", ".kwbbwwk.", ".kwwwwwk.", ".kwbbbwk.", ".kwwwwwk.", ".kkwkwkk."],
+  // gift box
+  ["..k...k..", "...kbk...", "kkkkbkkkk", "kwwwbwwwk", "kbbbbbbbk", "kwwwbwwwk", "kwwwbwwwk", "kwwwbwwwk", "kkkkkkkkk"],
+  // coin
+  ["..kkkkk..", ".kpppppk.", "kpppkpppk", "kppkkkppk", "kpppkpppk", "kppkkkppk", "kpppkpppk", ".kpppppk.", "..kkkkk.."],
   // chart up
   ["......kbb", ".......bb", "......b.b", ".....b...", "..b.b....", ".b.b.....", "b........", "kkkkkkkkk", "........."],
-  // film reel
-  ["..kkkkk..", ".kbbbbbk.", "kbwbbbwbk", "kbbbkbbbk", "kbbkwkbbk", "kbbbkbbbk", "kbwbbbwbk", ".kbbbbbk.", "..kkkkk.."],
+  // gift card
+  [".........", "kkkkkkkkk", "kbbbbbbbk", "kkkkkkkkk", "kwwwwwwwk", "kwppwwwwk", "kwwwwwwwk", "kkkkkkkkk", "........."],
   // star
   ["....p....", "...kpk...", "...ppp...", "kppppppkp", ".kpppppk.", "..ppppp..", "..pp.pp..", ".pk...kp.", "........."],
-  // pixel Trailr mark: the folded play arrowhead, light-blue top, deep-blue bottom
-  ["b........", ".bb......", "..bbb....", "..bbbbb..", "..uuuuuuu", "..uuuu...", "..uu.....", ".u.......", "........."],
+  // pixel i
+  ["..kkkkk..", "..kbbbk..", "..kkkkk..", ".kkkkk...", ".kbbbk...", ".kkbbk...", ".kkbbkkk.", ".kbbbbbk.", ".kkkkkkk."],
 ];
 
 export function iconSvg(rows: string[]) {
