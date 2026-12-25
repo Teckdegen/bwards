@@ -81,7 +81,6 @@ export function initTidewell(root: HTMLElement) {
   const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll(s)] as T[];
 
   const logo = $(".nav-logo");
-  const navBtn = $(".nav-cta");
   const links = $$(".nav-links a");
   const story = $("#story");
   const hero = $(".hero");
@@ -357,7 +356,6 @@ export function initTidewell(root: HTMLElement) {
 
   function intro(t: number) {
     logo.style.opacity = String(eOut(clamp((t - 0.15) / 0.2)));
-    navBtn.style.clipPath = `inset(0 0 0 ${(1 - eOut(clamp((t - 0.23) / 0.19))) * 100}%)`;
     links.forEach((a, i) => {
       const e = eOut(clamp((t - (0.2 + i * 0.03)) / 0.22));
       a.style.opacity = String(e);
@@ -474,7 +472,6 @@ export function initTidewell(root: HTMLElement) {
 
   function finishIntro() {
     logo.style.opacity = "1";
-    navBtn.style.clipPath = "none";
     links.forEach((a) => (a.style.opacity = "1"));
     icons.forEach((el) => el.classList.add("eat"));
     chars2.forEach((c) => c.classList.remove("show"));

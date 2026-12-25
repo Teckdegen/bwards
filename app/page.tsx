@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -453,9 +452,6 @@ export default function Page() {
           <img src="/logo-mark.svg" alt="" />
           <span>wards</span>
         </a>
-        <div className="nav-cta">
-          <Link href="/app" className="nav-launch">Launch app</Link>
-        </div>
       </nav>
 
       {/* ---------- story ---------- */}

@@ -402,8 +402,3 @@ body.dark-nav .nav-btn { background: #fff; color: var(--ink); }
 .fd-x:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 
 @media (max-width: 819px) { .nav { padding: 0 16px; } }
-
-.nav-cta { clip-path: inset(0 0 0 100%); }
-.nav-launch { display: inline-flex; align-items: center; height: calc(var(--n) * 42px); padding: 0 calc(var(--n) * 18px); border-radius: calc(var(--n) * 12px); background: #fff; color: #0052FF; font-weight: 700; font-size: calc(var(--n) * 15px); transition: background 0.2s; }
-.nav-launch:hover { background: #EAF0FF; }
-@media (max-width: 819px) { .nav-launch { height: 36px; padding: 0 14px; font-size: 13px; } }
